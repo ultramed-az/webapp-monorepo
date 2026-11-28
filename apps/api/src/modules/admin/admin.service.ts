@@ -53,6 +53,8 @@ type MediaUsageSummary = {
   doctors: number;
   blogPosts: number;
   galleryItems: number;
+  certificates: number;
+  pages: number;
   total: number;
 };
 
@@ -427,6 +429,11 @@ export class AdminService {
             doctors: true,
             blogPosts: true,
             galleryItems: true,
+            certificateFiles: true,
+            certificatePreviews: true,
+            contentPageImages: true,
+            seoEntryImages: true,
+            seoDefaultImages: true,
           },
         },
       },
@@ -447,6 +454,11 @@ export class AdminService {
         doctors: number;
         blogPosts: number;
         galleryItems: number;
+        certificateFiles: number;
+        certificatePreviews: number;
+        contentPageImages: number;
+        seoEntryImages: number;
+        seoDefaultImages: number;
       };
     }) => {
       const usage = this.toMediaUsageSummary(item._count);
@@ -476,6 +488,11 @@ export class AdminService {
             doctors: true,
             blogPosts: true,
             galleryItems: true,
+            certificateFiles: true,
+            certificatePreviews: true,
+            contentPageImages: true,
+            seoEntryImages: true,
+            seoDefaultImages: true,
           },
         },
       },
@@ -722,6 +739,11 @@ export class AdminService {
       doctors: { none: {} },
       blogPosts: { none: {} },
       galleryItems: { none: {} },
+      certificateFiles: { none: {} },
+      certificatePreviews: { none: {} },
+      contentPageImages: { none: {} },
+      seoEntryImages: { none: {} },
+      seoDefaultImages: { none: {} },
       ...(threshold ? { createdAt: { lt: threshold } } : {}),
     };
   }
@@ -731,13 +753,23 @@ export class AdminService {
     doctors: number;
     blogPosts: number;
     galleryItems: number;
+    certificateFiles: number;
+    certificatePreviews: number;
+    contentPageImages: number;
+    seoEntryImages: number;
+    seoDefaultImages: number;
   }): MediaUsageSummary {
+    const certificates = counts.certificateFiles + counts.certificatePreviews;
+    // Page banners and SEO share images are reported together as "pages".
+    const pages = counts.contentPageImages + counts.seoEntryImages + counts.seoDefaultImages;
     return {
       services: counts.services,
       doctors: counts.doctors,
       blogPosts: counts.blogPosts,
       galleryItems: counts.galleryItems,
-      total: counts.services + counts.doctors + counts.blogPosts + counts.galleryItems,
+      certificates,
+      pages,
+      total: counts.services + counts.doctors + counts.blogPosts + counts.galleryItems + certificates + pages,
     };
   }
 

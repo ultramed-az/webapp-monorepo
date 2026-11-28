@@ -1,7 +1,12 @@
+import { withAboutDefaults, type AboutPageContent, type CertificateItem, type StoredAboutPageContent } from './about-content';
+import type { HomePageContent } from './home-content';
+
 export type SupportedLocale = 'az' | 'en' | 'ru';
 
 export type DoctorListItem = {
     id: string;
+    /** URL segment; the API falls back to the id until a slug exists. */
+    slug: string;
     name: string;
     specialty: string;
     bio: string;
@@ -13,6 +18,8 @@ export type DoctorListItem = {
 
 export type DoctorDetailItem = {
     id: string;
+    /** URL segment; the API falls back to the id until a slug exists. */
+    slug: string;
     name: string;
     specialty: string;
     bio: string;
@@ -34,6 +41,8 @@ export type DoctorDetailItem = {
 
 export type BlogListItem = {
     id: string;
+    /** URL segment; the API falls back to the id until a slug exists. */
+    slug: string;
     title: string;
     excerpt: string;
     content: string;
@@ -120,6 +129,8 @@ export type GalleryItem = {
 
 export type ServiceListItem = {
     id: string;
+    /** URL segment; the API falls back to the id until a slug exists. */
+    slug: string;
     title: string;
     summary: string;
     iconKey: string | null;
@@ -128,6 +139,8 @@ export type ServiceListItem = {
 
 export type ServiceDetailItem = {
     id: string;
+    /** URL segment; the API falls back to the id until a slug exists. */
+    slug: string;
     title: string;
     summary: string;
     content: string;
@@ -341,6 +354,24 @@ export async function getTestimonialsPage(locale: string | undefined): Promise<T
 
 export async function getPrivacyPolicyPage(locale: string | undefined): Promise<ContentPageResponse> {
     return request<ContentPageResponse>('/content/privacy-policy', { locale: toLocale(locale) });
+}
+
+export async function getAboutPage(locale: string | undefined): Promise<AboutPageContent | null> {
+    const data = await request<{ content: StoredAboutPageContent | null }>('/content/about', { locale: toLocale(locale) });
+    return data?.content ? withAboutDefaults(data.content, locale) : null;
+}
+
+export type HomePageResponse = {
+    content: HomePageContent | null;
+    heroImageUrl: string | null;
+};
+
+export async function getHomePage(locale: string | undefined): Promise<HomePageResponse> {
+    return request<HomePageResponse>('/content/home', { locale: toLocale(locale) });
+}
+
+export async function getCertificates(locale: string | undefined): Promise<CertificateItem[]> {
+    return request<CertificateItem[]>('/certificates', { locale: toLocale(locale) });
 }
 
 export async function getTermsOfServicePage(locale: string | undefined): Promise<ContentPageResponse> {

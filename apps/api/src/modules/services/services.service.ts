@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Prisma } from '@ultramed/database';
 import { PrismaService } from '../../prisma/prisma.service';
+import { assignSlug, resolveEntityRef, slugSource } from '../../common/seo/slug.util';
 import { CreateServiceDto, UpdateServiceDto } from './dto/service.dto';
 
 type MediaSummary = {
@@ -49,6 +50,7 @@ export class ServicesService {
 
     return services.map((service) => ({
       id: service.id,
+      slug: service.slug ?? service.id,
       title: this.pickLocalizedField(service, 'title', locale),
       summary: this.pickLocalizedField(service, 'summary', locale),
       iconKey: service.iconKey,
@@ -59,8 +61,13 @@ export class ServicesService {
 
   async findOne(id: string, localeRaw: string) {
     const locale = this.normalizeLocale(localeRaw);
+    // Accepts the current slug, a previous slug or the raw id.
+    const ref = await resolveEntityRef(this.prisma, 'service', id);
+    if (!ref) {
+      return null;
+    }
     const service = await this.prisma.service.findUnique({
-      where: { id },
+      where: { id: ref.id },
       include: { media: true },
     });
     if (!service || !service.isPublished) {
@@ -69,6 +76,7 @@ export class ServicesService {
 
     return {
       id: service.id,
+      slug: service.slug ?? service.id,
       title: this.pickLocalizedField(service, 'title', locale),
       summary: this.pickLocalizedField(service, 'summary', locale),
       content: this.pickLocalizedField(service, 'content', locale),
@@ -97,7 +105,10 @@ export class ServicesService {
       include: { media: true },
     });
 
-    return this.toAdminResponse(service);
+    await assignSlug(this.prisma, 'service', service.id, slugSource('service', service));
+    return this.toAdminResponse(
+      await this.prisma.service.findUniqueOrThrow({ where: { id: service.id }, include: { media: true } }),
+    );
   }
 
   async update(id: string, data: UpdateServiceDto) {
@@ -135,8 +146,13 @@ export class ServicesService {
   }
 
   async remove(id: string) {
-    return this.prisma.service.delete({ where: { id } });
+    const deleted = await this.prisma.service.delete({ where: { id } });
+    // SEO overrides and old-URL redirects belong to the deleted record.
+    await this.prisma.seoEntry.deleteMany({ where: { key: `service:${id}` } });
+    await this.prisma.slugRedirect.deleteMany({ where: { entityType: 'service', entityId: id } });
+    return deleted;
   }
+
 
   private normalizeLocale(locale: string): 'az' | 'en' | 'ru' {
     if (locale === 'en' || locale === 'ru') {

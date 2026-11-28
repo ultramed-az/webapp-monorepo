@@ -1,3 +1,6 @@
+import type { AboutLocale, AboutPageContent, StoredAboutPageContent } from './about-content';
+import type { HomeLocale, HomePageContent } from './home-content';
+
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5555').replace(/\/$/, '');
 
 export const ADMIN_AUTH_COOKIE = 'ultramed_admin_token';
@@ -281,6 +284,8 @@ export type AdminMediaRecord = {
     doctors: number;
     blogPosts: number;
     galleryItems: number;
+    certificates?: number;
+    pages?: number;
     total: number;
   };
   isOrphan?: boolean;
@@ -434,6 +439,22 @@ function mapAdminErrorMessage(
     return {
       message:
         'Desteklenmeyen fayl novu. JPG, PNG, WEBP, SVG ve ya AVIF istifade edin.',
+      shouldReauthenticate: false,
+      isRetryable: false,
+    };
+  }
+
+  if (code === 'SEO_SLUG_TAKEN') {
+    return {
+      message: 'Bu URL artiq basqa qeyd terefinden istifade olunur. Basqa slug secin.',
+      shouldReauthenticate: false,
+      isRetryable: false,
+    };
+  }
+
+  if (code === 'MEDIA_UNSUPPORTED_DOCUMENT_TYPE' || code === 'MEDIA_INVALID_PDF') {
+    return {
+      message: 'Fayl duzgun PDF deyil. Yalniz PDF senedi yukleyin.',
       shouldReauthenticate: false,
       isRetryable: false,
     };
@@ -661,11 +682,15 @@ export async function revokeAdminSession(sessionId: string): Promise<{ success: 
   });
 }
 
-export async function uploadAdminMedia(file: File): Promise<AdminMediaUploadResponse> {
+async function uploadAdminFile(path: string, file: File | Blob, fileName?: string): Promise<AdminMediaUploadResponse> {
   const formData = new FormData();
-  formData.append('file', file);
+  if (fileName) {
+    formData.append('file', file, fileName);
+  } else {
+    formData.append('file', file);
+  }
 
-  const url = `${API_BASE_URL}/admin/media/upload`;
+  const url = `${API_BASE_URL}${path}`;
   let response: Response;
   try {
     response = await fetch(url, {
@@ -691,6 +716,15 @@ export async function uploadAdminMedia(file: File): Promise<AdminMediaUploadResp
   }
 
   return payload as AdminMediaUploadResponse;
+}
+
+export async function uploadAdminMedia(file: File | Blob, fileName?: string): Promise<AdminMediaUploadResponse> {
+  return uploadAdminFile('/admin/media/upload', file, fileName);
+}
+
+/** PDF-only upload; the API verifies the file signature, not just the MIME type. */
+export async function uploadAdminDocument(file: File): Promise<AdminMediaUploadResponse> {
+  return uploadAdminFile('/admin/media/upload-document', file);
 }
 
 export async function getAdminMedia(
@@ -984,6 +1018,180 @@ export async function updateAdminContentPage(
     method: 'PUT',
     body: data,
   });
+}
+
+export type AdminHomePageRecord = Record<HomeLocale, HomePageContent | null> & {
+  heroImage: { id: string; url: string } | null;
+};
+
+export async function getAdminHomePage(): Promise<AdminHomePageRecord> {
+  return request<AdminHomePageRecord>('/content/admin/home');
+}
+
+export async function updateAdminHomePage(
+  data: Record<HomeLocale, HomePageContent> & { heroImageMediaId: string | null },
+): Promise<AdminHomePageRecord> {
+  return request<AdminHomePageRecord>('/content/home', {
+    method: 'PUT',
+    body: data,
+  });
+}
+
+export type AdminAboutPageRecord = Record<AboutLocale, StoredAboutPageContent | null>;
+
+export async function getAdminAboutPage(): Promise<AdminAboutPageRecord> {
+  return request<AdminAboutPageRecord>('/content/admin/about');
+}
+
+export async function updateAdminAboutPage(
+  data: Record<AboutLocale, AboutPageContent>,
+): Promise<AdminAboutPageRecord> {
+  return request<AdminAboutPageRecord>('/content/about', {
+    method: 'PUT',
+    body: data,
+  });
+}
+
+type AdminCertificateMedia = {
+  id: string;
+  cdnUrl: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+};
+
+export type AdminCertificateRecord = {
+  id: string;
+  titleAz: string;
+  titleEn: string;
+  titleRu: string;
+  fileMediaId: string;
+  previewMediaId: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  fileMedia: AdminCertificateMedia;
+  previewMedia: AdminCertificateMedia | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminCertificateCreatePayload = {
+  titleAz: string;
+  titleEn?: string;
+  titleRu?: string;
+  fileMediaId: string;
+  previewMediaId?: string | null;
+  isPublished?: boolean;
+};
+
+export type AdminCertificateUpdatePayload = Partial<
+  Pick<AdminCertificateRecord, 'titleAz' | 'titleEn' | 'titleRu' | 'previewMediaId' | 'isPublished'>
+>;
+
+export async function getAdminCertificates(): Promise<AdminCertificateRecord[]> {
+  return request<AdminCertificateRecord[]>('/certificates/admin/all');
+}
+
+export async function createAdminCertificate(data: AdminCertificateCreatePayload): Promise<AdminCertificateRecord> {
+  return request<AdminCertificateRecord>('/certificates', { method: 'POST', body: data });
+}
+
+export async function updateAdminCertificate(
+  id: string,
+  data: AdminCertificateUpdatePayload,
+): Promise<AdminCertificateRecord> {
+  return request<AdminCertificateRecord>(`/certificates/${id}`, { method: 'PUT', body: data });
+}
+
+export async function reorderAdminCertificates(ids: string[]): Promise<AdminCertificateRecord[]> {
+  return request<AdminCertificateRecord[]>('/certificates/admin/reorder', { method: 'PUT', body: { ids } });
+}
+
+export async function deleteAdminCertificate(id: string): Promise<AdminCertificateRecord> {
+  return request<AdminCertificateRecord>(`/certificates/${id}`, { method: 'DELETE' });
+}
+
+export type SeoLocaleFlags = { az: boolean; en: boolean; ru: boolean };
+
+export type AdminSeoOverviewRow = {
+  key: string;
+  group: 'page' | 'doctor' | 'service' | 'blog';
+  label: string;
+  /** Path after /<locale>. */
+  path: string;
+  slug: string | null;
+  isPublished: boolean;
+  hasTitle: SeoLocaleFlags;
+  hasDescription: SeoLocaleFlags;
+  hasOgImage: boolean;
+  noindex: boolean;
+  updatedAt: string | null;
+};
+
+export type AdminSeoEntry = {
+  key: string;
+  group: string;
+  label: string;
+  path: string;
+  slug: string | null;
+  metaTitleAz: string | null;
+  metaTitleEn: string | null;
+  metaTitleRu: string | null;
+  metaDescriptionAz: string | null;
+  metaDescriptionEn: string | null;
+  metaDescriptionRu: string | null;
+  ogImage: { id: string; url: string } | null;
+  noindex: boolean;
+};
+
+export type AdminSeoEntryUpdate = Partial<
+  Pick<
+    AdminSeoEntry,
+    | 'metaTitleAz'
+    | 'metaTitleEn'
+    | 'metaTitleRu'
+    | 'metaDescriptionAz'
+    | 'metaDescriptionEn'
+    | 'metaDescriptionRu'
+    | 'noindex'
+  >
+> & { ogImageMediaId?: string | null; slug?: string };
+
+export type AdminSeoSettings = {
+  siteNameAz: string | null;
+  siteNameEn: string | null;
+  siteNameRu: string | null;
+  defaultDescriptionAz: string | null;
+  defaultDescriptionEn: string | null;
+  defaultDescriptionRu: string | null;
+  defaultOgImage: { id: string; url: string } | null;
+  googleVerification: string | null;
+  yandexVerification: string | null;
+  socialProfiles: string[];
+};
+
+export type AdminSeoSettingsUpdate = Partial<Omit<AdminSeoSettings, 'defaultOgImage'>> & {
+  defaultOgImageMediaId?: string | null;
+};
+
+export async function getAdminSeoOverview(): Promise<AdminSeoOverviewRow[]> {
+  return request<AdminSeoOverviewRow[]>('/seo/admin/overview');
+}
+
+export async function getAdminSeoEntry(key: string): Promise<AdminSeoEntry> {
+  return request<AdminSeoEntry>(`/seo/admin/entries/${encodeURIComponent(key)}`);
+}
+
+export async function updateAdminSeoEntry(key: string, data: AdminSeoEntryUpdate): Promise<AdminSeoEntry> {
+  return request<AdminSeoEntry>(`/seo/admin/entries/${encodeURIComponent(key)}`, { method: 'PUT', body: data });
+}
+
+export async function getAdminSeoSettings(): Promise<AdminSeoSettings> {
+  return request<AdminSeoSettings>('/seo/admin/settings');
+}
+
+export async function updateAdminSeoSettings(data: AdminSeoSettingsUpdate): Promise<AdminSeoSettings> {
+  return request<AdminSeoSettings>('/seo/admin/settings', { method: 'PUT', body: data });
 }
 
 export async function getAdminFaqs(): Promise<AdminFaqRecord[]> {

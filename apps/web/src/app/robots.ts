@@ -1,16 +1,20 @@
 import type { MetadataRoute } from 'next';
+import { getSiteUrl } from '@/lib/seo';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3333';
+export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
+    const siteUrl = getSiteUrl();
     return {
         rules: [
             {
                 userAgent: '*',
                 allow: '/',
-                disallow: ['/admin', '/admin/*'],
+                // Admin lives under /<locale>/admin; /health is an internal status page.
+                disallow: ['/admin', '/*/admin', '/health', '/*/health'],
             },
         ],
         sitemap: `${siteUrl}/sitemap.xml`,
+        host: siteUrl,
     };
 }

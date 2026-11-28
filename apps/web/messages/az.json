@@ -24,7 +24,80 @@
     "whyChooseUsDesc": "Pasiyent rahatlığına fokuslanır və yüksək keyfiyyətli tibbi xidmət təqdim edirik.",
     "ctaTitle": "Sağlamlığınızın qayğısına bu gün qalın",
     "ctaDesc": "İndi həkim qəbuluna yazıln və peşəkar komandamızın xidmətlərindən yararlanın.",
-    "contactUs": "Bizimlə əlaqə"
+    "contactUs": "Bizimlə əlaqə",
+    "content": {
+      "hero": {
+        "badge": "Ultramed Clinic",
+        "title": "İnsani qayğı ilə müasir təbabət",
+        "description": "Müasir diaqnostika, peşəkar həkim heyəti və pasiyent yönümlü xidmətlə sağlamlığınız üçün etibarlı tibbi mərkəz.",
+        "ctaLabel": "Qəbula yazıl"
+      },
+      "stats": [
+        {
+          "value": "15,000+",
+          "label": "Pasiyent"
+        },
+        {
+          "value": "50+",
+          "label": "Həkim"
+        },
+        {
+          "value": "24/7",
+          "label": "Xidmət"
+        }
+      ],
+      "checkupCard": {
+        "title": "Check-up Paketləri",
+        "description": "Əlverişli qiymətlərlə sağlamlıq yoxlanışı"
+      },
+      "services": {
+        "title": "Müasir texnologiya və peşəkar xidmətlər"
+      },
+      "doctors": {
+        "title": "Həkim heyətimiz",
+        "description": "Peşəkar və təcrübəli həkimlərimiz sağlamlığınız üçün yüksək səviyyəli tibbi xidmət göstərirlər."
+      },
+      "checkups": {
+        "title": "Check up xidmətləri",
+        "description": "Əlverişli qiymətlərlə tam və profilaktik sağlamlıq yoxlanışları."
+      },
+      "appointment": {
+        "title": "Peşəkar məsləhət alın",
+        "description": "Bir dəqiqə ərzində qeydiyyatı tamamlayın və peşəkar həkim məsləhəti alın."
+      }
+    },
+    "ui": {
+      "heroImageAlt": "Ultramed Clinic",
+      "moreServices": "Daha çox",
+      "details": "Ətraflı",
+      "viewAll": "Hamısına bax",
+      "allCheckups": "Bütün Check-up Paketləri",
+      "limitedOffer": "Müddətli təklif",
+      "previousDoctors": "Əvvəlki həkimləri göstər",
+      "nextDoctors": "Növbəti həkimləri göstər",
+      "form": {
+        "fullName": "Ad və Soyad",
+        "email": "E-mail",
+        "phone": "Telefon nömrəsi",
+        "service": "Xidmət seçin",
+        "date": "Tarix seçin",
+        "time": "Saat seçin",
+        "message": "Mesajınız",
+        "messagePlaceholder": "Mesajınız (istəyə görə)",
+        "submit": "Qəbula yazıl",
+        "submitting": "Göndərilir...",
+        "invalid": "Zəhmət olmasa bütün məcburi xanaları düzgün doldurun.",
+        "success": "Müraciətiniz qəbul olundu.",
+        "error": "Müraciət göndərilmədi. Zəhmət olmasa bir az sonra yenidən cəhd edin."
+      },
+      "contact": {
+        "badge": "ULTRAMED CLINIC",
+        "hours": "İş saatları",
+        "phone": "Telefon",
+        "address": "Ünvan",
+        "map": "Google Maps-də baxın"
+      }
+    }
   },
   "Navigation": {
     "home": "Ana Səhifə",
@@ -36,7 +109,6 @@
     "gallery": "Qalereya",
     "testimonials": "Rəylər",
     "faq": "Sual-Cavab",
-    "contact": "Əlaqə",
     "callUs": "Zəng edin:",
     "addressLine": "Bakı şəhəri, Heydər Əliyev pr. 125",
     "emergency": "Təcili yardım: 103",
@@ -75,6 +147,7 @@
   "Admin": {
     "menu": "Menyu",
     "dashboard": "İdarəetmə paneli",
+    "home": "Ana səhifə",
     "announcements": "Elanlar",
     "checkupPackages": "Check-up paketləri",
     "appointments": "Qəbullar",
@@ -83,9 +156,11 @@
     "doctors": "Həkimlər",
     "contact": "Əlaqə",
     "blog": "Bloq",
+    "seo": "SEO",
     "media": "Media",
     "testimonials": "Rəylər",
     "faq": "TVS",
+    "about": "Haqqımızda",
     "privacyPolicy": "Məxfilik siyasəti",
     "terms": "İstifadə şərtləri",
     "logout": "Çıxış",
@@ -148,6 +223,18 @@
         }
       ]
     },
+    "certificates": {
+      "title": "Sertifikatlarımız",
+      "description": "Klinikamızın fəaliyyətini təsdiqləyən lisenziya və sertifikatlar."
+    },
+    "certificateViewer": {
+      "view": "Bax",
+      "openPdf": "PDF-i aç",
+      "close": "Bağla",
+      "previous": "Əvvəlki",
+      "next": "Növbəti",
+      "counter": "{current} / {total}"
+    },
     "stats": {
       "experience": "İllik Təcrübə",
       "patients": "Sağalmış Pasiyentlər",
@@ -171,7 +258,13 @@
     "modalDescriptionFallback": "Seçilmiş xidmət haqqında ətraflı məlumat.",
     "highlightsTitle": "Xidmət istiqamətlərimiz",
     "detailNotFound": "Bu xidmət üçün təfərrüat tapılmadı.",
-    "detailLoadFailed": "Xidmət təfərrüatlarını yükləmək mümkün olmadı."
+    "detailLoadFailed": "Xidmət təfərrüatlarını yükləmək mümkün olmadı.",
+    "backToServices": "Bütün xidmətlər",
+    "detailCtaTitle": "Qəbula yazılmaq istəyirsiniz?",
+    "detailCtaDescription": "Həkimlərimiz sizə uyğun müayinə və müalicə planını təklif edəcək.",
+    "otherServices": "Digər xidmətlər",
+    "aboutService": "Xidmət haqqında",
+    "detailCtaButton": "Qəbula yazıl"
   },
   "DoctorsPage": {
     "badge": "Ultramed Komandası",
@@ -357,5 +450,62 @@
     "statusLabel": "status",
     "componentLabel": "komponent",
     "checkedAtLabel": "yoxlanılma vaxtı"
+  },
+  "Seo": {
+    "siteName": "Ultramed Klinikası",
+    "defaultDescription": "Ultramed Klinikası — Bakıda müasir diaqnostika, təcrübəli həkimlər və pasiyent yönümlü tibbi xidmətlər. Onlayn qəbula yazılın.",
+    "pages": {
+      "home": {
+        "title": "Ultramed Klinikası | Bakıda müasir tibbi mərkəz",
+        "description": "Müasir diaqnostika, peşəkar həkim heyəti və check-up paketləri. Ultramed Klinikası Xətai rayonunda — onlayn qəbula yazılın."
+      },
+      "about": {
+        "title": "Haqqımızda",
+        "description": "Ultramed Klinikasının tarixi, missiyası və dəyərləri. 2008-ci ildən Bakıda pasiyentlərə müasir və etibarlı tibbi xidmət göstəririk."
+      },
+      "services": {
+        "title": "Tibbi xidmətlər və şöbələr",
+        "description": "Kardiologiya, nevrologiya, pediatriya, stomatologiya və digər ixtisaslaşmış şöbələr. Ultramed Klinikasının bütün tibbi xidmətləri."
+      },
+      "doctors": {
+        "title": "Həkimlərimiz",
+        "description": "Ultramed Klinikasının təcrübəli həkimləri ilə tanış olun: ixtisaslar, təhsil, iş qrafiki. Seçdiyiniz həkimin qəbuluna onlayn yazılın."
+      },
+      "blog": {
+        "title": "Check-up və sağlamlıq məqalələri",
+        "description": "Check-up paketləri, profilaktik müayinələr və sağlamlıq üzrə faydalı məqalələr — Ultramed Klinikasının həkimlərindən."
+      },
+      "testimonials": {
+        "title": "Pasiyent rəyləri",
+        "description": "Ultramed Klinikasında müalicə olunmuş pasiyentlərin rəyləri və təəssüratları."
+      },
+      "faq": {
+        "title": "Tez-tez verilən suallar",
+        "description": "Qəbula yazılma, müayinələr, iş saatları və ödəniş barədə ən çox verilən suallar və cavablar."
+      },
+      "contact": {
+        "title": "Əlaqə və ünvan",
+        "description": "Ultramed Klinikasının ünvanı, telefon nömrələri, iş saatları və xəritədə yeri. Bizə yazın və ya zəng edin."
+      },
+      "privacy-policy": {
+        "title": "Məxfilik siyasəti",
+        "description": "Ultramed Klinikasının şəxsi məlumatların toplanması, istifadəsi və qorunması qaydaları."
+      },
+      "terms-of-service": {
+        "title": "İstifadə şərtləri",
+        "description": "Ultramed Klinikasının veb-saytından istifadə şərtləri və qaydaları."
+      }
+    },
+    "templates": {
+      "doctorTitle": "{name} — {specialty}",
+      "doctorDescription": "{name}, {specialty}. Ultramed Klinikasında qəbula onlayn yazılın.",
+      "serviceDescription": "{title} şöbəsi — Ultramed Klinikasında müayinə və müalicə. Qəbula onlayn yazılın."
+    },
+    "breadcrumbs": {
+      "home": "Ana səhifə",
+      "doctors": "Həkimlər",
+      "services": "Xidmətlər",
+      "blog": "Check up"
+    }
   }
 }

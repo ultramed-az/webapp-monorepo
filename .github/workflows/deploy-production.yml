@@ -61,11 +61,23 @@ jobs:
           git checkout main
           git pull --ff-only origin main
 
-          docker compose --env-file .env.production -f docker-compose.build.yml up -d --build api web
+          # Build first, migrate with the new image, then start it: the new API must never start on
+          # the old schema (startup tasks such as the URL slug backfill read the new columns).
+          # The old containers keep serving during the migration; schema changes are additive.
+          docker compose --env-file .env.production -f docker-compose.build.yml build api web
 
           docker compose --env-file .env.production -f docker-compose.build.yml run --rm api \
             sh -lc 'packages/database/node_modules/.bin/prisma db push --schema=packages/database/prisma/schema.prisma'
 
+          docker compose --env-file .env.production -f docker-compose.build.yml up -d api web
+
+          # Containers need a few seconds to boot before the health checks can pass.
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5555/health > /dev/null && curl -fsS http://127.0.0.1:3333/health > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
           curl -fsS http://127.0.0.1:5555/health > /dev/null
           curl -fsS http://127.0.0.1:3333/health > /dev/null
           EOF

@@ -44,12 +44,20 @@ model Media {
   doctors      Doctor[]
   blogPosts    BlogPost[]
   galleryItems Gallery[]
+  certificateFiles    Certificate[] @relation("CertificateFile")
+  certificatePreviews Certificate[] @relation("CertificatePreview")
+  contentPageImages   ContentPage[] @relation("ContentPageImage")
+  seoEntryImages      SeoEntry[]    @relation("SeoEntryImage")
+  seoDefaultImages    SeoSettings[] @relation("SeoDefaultImage")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
 
 model Service {
   id          String   @id @default(uuid())
+  /// URL slug (shared by all locales). Uniqueness is enforced by the API (common/seo/slug.util.ts):
+  /// adding a DB unique constraint to an existing table makes `prisma db push` demand --accept-data-loss.
+  slug        String?
   titleAz    String
   titleEn    String
   titleRu    String
@@ -72,10 +80,14 @@ model Service {
   updatedAt  DateTime @updatedAt
 
   @@index([mediaId])
+  @@index([slug])
 }
 
 model Doctor {
   id          String   @id @default(uuid())
+  /// URL slug (shared by all locales). Uniqueness is enforced by the API (common/seo/slug.util.ts):
+  /// adding a DB unique constraint to an existing table makes `prisma db push` demand --accept-data-loss.
+  slug        String?
   name        String
   titleAz    String
   titleEn    String
@@ -126,10 +138,14 @@ model Doctor {
   updatedAt  DateTime @updatedAt
 
   @@index([mediaId])
+  @@index([slug])
 }
 
 model BlogPost {
   id          String   @id @default(uuid())
+  /// URL slug (shared by all locales). Uniqueness is enforced by the API (common/seo/slug.util.ts):
+  /// adding a DB unique constraint to an existing table makes `prisma db push` demand --accept-data-loss.
+  slug        String?
   titleAz    String
   titleEn    String
   titleRu    String
@@ -155,6 +171,7 @@ model BlogPost {
   updatedAt  DateTime @updatedAt
 
   @@index([mediaId])
+  @@index([slug])
 }
 
 model Testimonial {
@@ -243,6 +260,12 @@ model ContentPage {
   sectionsAz    Json?
   sectionsEn    Json?
   sectionsRu    Json?
+  blocksAz      Json?
+  blocksEn      Json?
+  blocksRu      Json?
+  /// Shared (all locales) page image, e.g. the home hero banner.
+  imageMediaId  String?
+  imageMedia    Media?   @relation("ContentPageImage", fields: [imageMediaId], references: [id])
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -301,4 +324,71 @@ model HomeStat {
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Certificates shown on the About page. The PDF is the source document; the preview is a
+/// first-page image rendered in the admin browser so the public page never loads PDF tooling.
+model Certificate {
+  id             String   @id @default(cuid())
+  titleAz        String
+  titleEn        String
+  titleRu        String
+  fileMediaId    String
+  fileMedia      Media    @relation("CertificateFile", fields: [fileMediaId], references: [id])
+  previewMediaId String?
+  previewMedia   Media?   @relation("CertificatePreview", fields: [previewMediaId], references: [id])
+  sortOrder      Int      @default(0)
+  isPublished    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+/// Per-page / per-entity SEO overrides. `key` is "page:<name>", "doctor:<id>", "service:<id>" or "blog:<id>".
+/// Empty fields fall back to values derived from the page content on the web side.
+model SeoEntry {
+  id                String   @id @default(cuid())
+  key               String   @unique
+  metaTitleAz       String?
+  metaTitleEn       String?
+  metaTitleRu       String?
+  metaDescriptionAz String?  @db.Text
+  metaDescriptionEn String?  @db.Text
+  metaDescriptionRu String?  @db.Text
+  ogImageMediaId    String?
+  ogImageMedia      Media?   @relation("SeoEntryImage", fields: [ogImageMediaId], references: [id])
+  noindex           Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+/// Site-wide SEO settings (single row, id = 1).
+model SeoSettings {
+  id                    Int      @id @default(1)
+  siteNameAz            String?
+  siteNameEn            String?
+  siteNameRu            String?
+  defaultDescriptionAz  String?  @db.Text
+  defaultDescriptionEn  String?  @db.Text
+  defaultDescriptionRu  String?  @db.Text
+  defaultOgImageMediaId String?
+  defaultOgImageMedia   Media?   @relation("SeoDefaultImage", fields: [defaultOgImageMediaId], references: [id])
+  googleVerification    String?
+  yandexVerification    String?
+  /// Social profile URLs used as schema.org `sameAs`.
+  socialProfiles        Json?
+  updatedAt             DateTime @updatedAt
+}
+
+/// Previous slugs, so old URLs keep working with a permanent redirect after a slug change.
+model SlugRedirect {
+  id         String   @id @default(cuid())
+  entityType String
+  slug       String
+  entityId   String
+  createdAt  DateTime @default(now())
+
+  @@unique([entityType, slug])
+  @@index([entityType, entityId])
 }

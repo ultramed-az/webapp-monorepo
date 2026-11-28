@@ -18,6 +18,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import { mkdirSync } from 'fs';
+import { open, unlink } from 'fs/promises';
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 import { AdminService } from './admin.service';
@@ -34,10 +35,34 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/avif',
 ]);
 
-function createFileName(originalName: string): string {
+function createFileName(originalName: string, forcedExtension?: string): string {
   const randomPart = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-  const extension = extname(originalName)?.toLowerCase() || '.bin';
+  const extension = forcedExtension ?? (extname(originalName)?.toLowerCase() || '.bin');
   return `${randomPart}${extension}`;
+}
+
+const MAX_DOCUMENT_SIZE_BYTES = 15 * 1024 * 1024;
+const PDF_MAGIC_BYTES = Buffer.from('%PDF-');
+// Browsers/OSes label PDFs inconsistently (e.g. application/x-pdf on some Windows setups, or no type
+// at all); the file signature check after upload is what actually decides.
+const PDF_LIKE_MIME_TYPES = new Set(['application/pdf', 'application/x-pdf', 'application/acrobat', 'application/octet-stream', '']);
+
+function dateBucketDestination(): string {
+  const destination = join(UPLOAD_DIRECTORY, new Date().toISOString().slice(0, 10));
+  mkdirSync(destination, { recursive: true });
+  return destination;
+}
+
+/** The client-supplied MIME type is not trustworthy; check the file signature on disk. */
+async function hasPdfSignature(path: string): Promise<boolean> {
+  const handle = await open(path, 'r');
+  try {
+    const header = Buffer.alloc(PDF_MAGIC_BYTES.length);
+    const { bytesRead } = await handle.read(header, 0, header.length, 0);
+    return bytesRead === header.length && header.equals(PDF_MAGIC_BYTES);
+  } finally {
+    await handle.close();
+  }
 }
 
 @Controller('admin')
@@ -185,6 +210,77 @@ export class AdminController {
     }
 
     const media = await this.adminService.registerMedia(file);
+    return {
+      id: media.id,
+      url: media.cdnUrl,
+      storageKey: media.storageKey,
+      mimeType: media.mimeType,
+      size: media.size,
+    };
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Post('media/upload-document')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_request, _file, callback) => {
+          callback(null, dateBucketDestination());
+        },
+        filename: (_request, file, callback) => {
+          // Always store as .pdf so the CDN never serves an uploaded file under another content type.
+          callback(null, createFileName(file.originalname, '.pdf'));
+        },
+      }),
+      fileFilter: (_request, file, callback) => {
+        if (!PDF_LIKE_MIME_TYPES.has(file.mimetype ?? '')) {
+          callback(
+            new HttpException(
+              {
+                code: 'MEDIA_UNSUPPORTED_DOCUMENT_TYPE',
+                message: 'Unsupported file type. Allowed: PDF',
+                details: { mimeType: file.mimetype },
+              },
+              HttpStatus.BAD_REQUEST,
+            ),
+            false,
+          );
+          return;
+        }
+
+        callback(null, true);
+      },
+      limits: {
+        fileSize: MAX_DOCUMENT_SIZE_BYTES,
+      },
+    }),
+  )
+  async uploadDocument(@UploadedFile() file?: Express.Multer.File) {
+    if (!file) {
+      throw new HttpException(
+        {
+          code: 'MEDIA_FILE_REQUIRED',
+          message: 'File is required',
+          details: null,
+        },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (!(await hasPdfSignature(file.path))) {
+      await unlink(file.path).catch(() => undefined);
+      throw new HttpException(
+        {
+          code: 'MEDIA_INVALID_PDF',
+          message: 'File is not a valid PDF document',
+          details: null,
+        },
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    // The signature proved it is a PDF: store the canonical type whatever the client sent.
+    const media = await this.adminService.registerMedia({ ...file, mimetype: 'application/pdf' });
     return {
       id: media.id,
       url: media.cdnUrl,

@@ -207,7 +207,7 @@ export default function BlogPage() {
                                     const price = extractPrice(post);
 
                                     return (
-                                        <Link href={`/blog/${post.id}`} key={post.id} className="group flex h-full flex-col">
+                                        <Link href={`/blog/${post.slug}`} key={post.id} className="group flex h-full flex-col">
                                             <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl">
                                                 <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
                                                     <Image

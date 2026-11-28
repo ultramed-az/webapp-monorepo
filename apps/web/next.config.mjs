@@ -54,6 +54,9 @@ function getBackendCdnPatterns() {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
+  // Crawlers that get metadata blocking in <head> instead of streamed into <body>. Next's default
+  // list plus Googlebot: Google ignores rel="canonical" (and hreflang) outside <head>.
+  htmlLimitedBots: /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|SkypeUriPreview|Yeti|googleweblight/i,
   images: {
     remotePatterns: [
       {

@@ -178,7 +178,7 @@ export default function DoctorsPage() {
                                 return (
                                     <Link
                                         key={doctor.id}
-                                        href={`/${locale}/doctors/${doctor.id}`}
+                                        href={`/${locale}/doctors/${doctor.slug}`}
                                         className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-4"
                                     >
                                         <article className="relative aspect-[4/5] overflow-hidden rounded-md bg-slate-200 shadow-[0_18px_46px_rgba(15,23,42,0.10)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(15,23,42,0.16)]">

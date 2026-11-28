@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Plus, Search, MoreHorizontal, FileEdit, Trash2, Loader2, Upload } from 'lucide-react';
+import { Plus, Search, MoreHorizontal, FileEdit, Trash2, Loader2, Upload, Globe } from 'lucide-react';
 import {
   AdminMediaRecord,
   AdminBlogRecord,
@@ -41,6 +41,7 @@ import {
   updateAdminBlogPost,
   uploadAdminMedia,
 } from '@/lib/admin-api';
+import SeoEditorDialog from '@/components/admin/seo/SeoEditorDialog';
 
 type FormState = {
   titleAz: string;
@@ -118,6 +119,7 @@ function formatDate(value: string | null): string {
 }
 
 export default function BlogPage() {
+  const [seoKey, setSeoKey] = useState<string | null>(null);
   const [items, setItems] = useState<AdminBlogRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -422,6 +424,13 @@ export default function BlogPage() {
                               <span>Redaktə Et</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem
+                              className="cursor-pointer"
+                              onClick={() => setSeoKey(`blog:${item.id}`)}
+                            >
+                              <Globe className="mr-2 h-4 w-4" />
+                              <span>SEO</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
                               className="cursor-pointer text-red-600 focus:text-red-700 focus:bg-red-50"
                               onClick={() => void handleDelete(item)}
                             >
@@ -635,6 +644,7 @@ export default function BlogPage() {
           </form>
         </DialogContent>
       </Dialog>
+      <SeoEditorDialog seoKey={seoKey} onClose={() => setSeoKey(null)} />
     </div>
   );
 }

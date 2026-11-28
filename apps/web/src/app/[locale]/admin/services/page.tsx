@@ -36,6 +36,7 @@ import {
   Trash2,
   Loader2,
   Upload,
+  Globe,
 } from 'lucide-react';
 import {
   AdminMediaRecord,
@@ -47,6 +48,7 @@ import {
   updateAdminService,
   uploadAdminMedia,
 } from '@/lib/admin-api';
+import SeoEditorDialog from '@/components/admin/seo/SeoEditorDialog';
 
 type FormState = {
   titleAz: string;
@@ -126,6 +128,7 @@ function toFormState(record: AdminServiceRecord): FormState {
 }
 
 export default function ServicesPage() {
+  const [seoKey, setSeoKey] = useState<string | null>(null);
   const [items, setItems] = useState<AdminServiceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -431,6 +434,13 @@ export default function ServicesPage() {
                               <span>Redaktə Et</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem
+                              className="cursor-pointer"
+                              onClick={() => setSeoKey(`service:${item.id}`)}
+                            >
+                              <Globe className="mr-2 h-4 w-4" />
+                              <span>SEO</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
                               className="cursor-pointer text-red-600 focus:text-red-700 focus:bg-red-50"
                               onClick={() => void handleDelete(item)}
                             >
@@ -631,6 +641,7 @@ export default function ServicesPage() {
           </form>
         </DialogContent>
       </Dialog>
+      <SeoEditorDialog seoKey={seoKey} onClose={() => setSeoKey(null)} />
     </div>
   );
 }

@@ -12,6 +12,8 @@ import { ContentModule } from './modules/content/content.module';
 import { FaqModule } from './modules/faq/faq.module';
 import { GalleryModule } from './modules/gallery/gallery.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
+import { CertificatesModule } from './modules/certificates/certificates.module';
+import { SeoModule } from './modules/seo/seo.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
     FaqModule,
     GalleryModule,
     AppointmentsModule,
+    CertificatesModule,
+    SeoModule,
   ],
   controllers: [AppController],
   providers: [AppService],

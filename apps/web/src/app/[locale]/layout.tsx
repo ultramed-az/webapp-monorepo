@@ -5,70 +5,52 @@ import { Inter } from 'next/font/google';
 import '../globals.css';
 import { routing } from '@/i18n/routing';
 import RouteFrame from '@/components/layout/RouteFrame';
+import JsonLd from '@/components/seo/JsonLd';
+import {
+    buildClinicJsonLd,
+    getContactForSeo,
+    getSeoSettings,
+    getSiteUrl,
+    seoCopy,
+    siteNameFor,
+    toSeoLocale,
+    type SeoLocale,
+} from '@/lib/seo';
+import { Suspense } from 'react';
 
 const inter = Inter({ subsets: ['latin'] });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3333';
 
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-    const { locale } = await params;
+    const locale = toSeoLocale((await params).locale);
+    const settings = await getSeoSettings(locale);
+    const siteName = siteNameFor(locale, settings);
 
-    const localeTitleMap: Record<string, string> = {
-        az: 'Ultramed Klinikasi',
-        en: 'Ultramed Clinic',
-        ru: 'Клиника Ultramed',
-    };
-
-    const localeDescriptionMap: Record<string, string> = {
-        az: 'Ultramed klinikasi: muasir tibbi xidmetler, hekim qebulu ve peşekar tibbi heyet.',
-        en: 'Ultramed Clinic: modern medical services, doctor appointments, and expert healthcare team.',
-        ru: 'Клиника Ultramed: современные медицинские услуги, прием врачей и опытная команда.',
-    };
-
-    const title = localeTitleMap[locale] || localeTitleMap.az;
-    const description = localeDescriptionMap[locale] || localeDescriptionMap.az;
-    const canonicalPath = locale === routing.defaultLocale ? `/${locale}` : `/${locale}`;
-
+    // Page-specific title/description/canonical/hreflang come from each route's own metadata
+    // (lib/seo.ts). Only site-wide values live here, so no page can inherit another page's canonical.
     return {
-        metadataBase: new URL(siteUrl),
-        title: {
-            default: title,
-            template: `%s | ${title}`,
-        },
-        description,
+        metadataBase: new URL(getSiteUrl()),
+        applicationName: siteName,
+        title: { default: siteName, template: `%s | ${siteName}` },
+        description: settings?.defaultDescription || seoCopy(locale).defaultDescription,
         icons: {
             icon: '/favicon.ico',
             shortcut: '/favicon.ico',
             apple: '/favicon.ico',
         },
-        alternates: {
-            canonical: canonicalPath,
-            languages: {
-                az: '/az',
-                en: '/en',
-                ru: '/ru',
-            },
-        },
-        openGraph: {
-            title,
-            description,
-            type: 'website',
-            locale,
-            url: canonicalPath,
-            images: [
-                {
-                    url: '/logo.png',
-                    width: 1024,
-                    height: 1024,
-                    alt: 'Ultramed',
-                },
-            ],
+        verification: {
+            ...(settings?.googleVerification ? { google: settings.googleVerification } : {}),
+            ...(settings?.yandexVerification ? { yandex: settings.yandexVerification } : {}),
         },
     };
+}
+
+async function ClinicJsonLd({ locale }: { locale: SeoLocale }) {
+    const [settings, contact] = await Promise.all([getSeoSettings(locale), getContactForSeo(locale)]);
+    return <JsonLd data={buildClinicJsonLd(locale, settings, contact)} />;
 }
 
 export function generateStaticParams() {
@@ -88,6 +70,10 @@ export default async function LocaleLayout({
     return (
         <html lang={locale}>
             <body className={inter.className}>
+                {/* Streams in after the shell so the API never delays first byte on any route. */}
+                <Suspense fallback={null}>
+                    <ClinicJsonLd locale={toSeoLocale(locale)} />
+                </Suspense>
                 <NextIntlClientProvider messages={messages}>
                     <RouteFrame>{children}</RouteFrame>
                 </NextIntlClientProvider>

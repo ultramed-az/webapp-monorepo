@@ -18,6 +18,9 @@ import {
     CalendarCheck,
     Inbox,
     MapPin,
+    Info,
+    House,
+    Globe,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -32,6 +35,7 @@ export default function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
 
     const menuItems = [
         { icon: <LayoutDashboard className="w-5 h-5" />, label: t('dashboard', { default: 'Dashboard' }), href: '/admin/dashboard' },
+        { icon: <House className="w-5 h-5" />, label: t('home', { default: 'Home page' }), href: '/admin/home' },
         { icon: <Bell className="w-5 h-5" />, label: t('announcements', { default: 'Announcements' }), href: '/admin/announcements' },
         { icon: <ClipboardList className="w-5 h-5" />, label: t('checkupPackages', { default: 'Check-up Packages' }), href: '/admin/checkup-packages' },
         { icon: <CalendarCheck className="w-5 h-5" />, label: t('appointments', { default: 'Qəbullar' }), href: '/admin/appointments' },
@@ -40,9 +44,11 @@ export default function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
         { icon: <Users className="w-5 h-5" />, label: t('doctors', { default: 'Doctors' }), href: '/admin/doctors' },
         { icon: <MapPin className="w-5 h-5" />, label: t('contact', { default: 'Əlaqə' }), href: '/admin/contact' },
         { icon: <FileText className="w-5 h-5" />, label: t('blog', { default: 'Blog' }), href: '/admin/blog' },
+        { icon: <Globe className="w-5 h-5" />, label: t('seo', { default: 'SEO' }), href: '/admin/seo' },
         { icon: <HardDrive className="w-5 h-5" />, label: t('media', { default: 'Media' }), href: '/admin/media' },
         { icon: <MessageSquare className="w-5 h-5" />, label: t('testimonials', { default: 'Testimonials' }), href: '/admin/testimonials' },
         { icon: <HelpCircle className="w-5 h-5" />, label: t('faq', { default: 'FAQ' }), href: '/admin/faq' },
+        { icon: <Info className="w-5 h-5" />, label: t('about', { default: 'About Us' }), href: '/admin/about' },
         { icon: <Shield className="w-5 h-5" />, label: t('privacyPolicy', { default: 'Privacy Policy' }), href: '/admin/privacy-policy' },
         { icon: <ScrollText className="w-5 h-5" />, label: t('terms', { default: 'Terms of Service' }), href: '/admin/terms-of-service' },
     ];

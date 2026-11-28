@@ -77,9 +77,10 @@ function DoctorDetailSkeleton() {
 }
 
 export default function DoctorDetailPage() {
-    const params = useParams<{ locale: string; id: string }>();
+    const params = useParams<{ locale: string; slug: string }>();
     const locale = normalizeLocale(params?.locale);
-    const doctorId = params?.id;
+    // The route segment is the slug; the API also resolves ids and old slugs.
+    const doctorId = params?.slug;
 
     const tList = useTranslations('DoctorsPage');
     const t = useTranslations('DoctorDetailPage');
@@ -289,7 +290,7 @@ export default function DoctorDetailPage() {
                                                 return (
                                                     <Link
                                                         key={item.id}
-                                                        href={`/${locale}/doctors/${item.id}`}
+                                                        href={`/${locale}/doctors/${item.slug}`}
                                                         className="flex items-center gap-3 rounded-2xl border border-slate-100 px-3 py-3 transition-colors hover:border-brand-blue/20 hover:bg-brand-blue-soft/40"
                                                     >
                                                         <div className="relative h-14 w-14 overflow-hidden rounded-full bg-slate-100">

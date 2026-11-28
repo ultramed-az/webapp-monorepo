@@ -21,9 +21,10 @@ function normalizeLocale(localeRaw: string | undefined): 'az' | 'en' | 'ru' {
 }
 
 export default function BlogDetailPage() {
-  const params = useParams<{ locale: string; id: string }>();
+  const params = useParams<{ locale: string; slug: string }>();
   const locale = normalizeLocale(params?.locale);
-  const blogId = params?.id;
+  // The route segment is the slug; the API also resolves ids and old slugs.
+  const blogId = params?.slug;
 
   const t = useTranslations('BlogPage');
   const errorT = useTranslations('ErrorPages');

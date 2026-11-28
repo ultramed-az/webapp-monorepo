@@ -24,7 +24,80 @@
     "whyChooseUsDesc": "We focus on patient comfort and deliver high-quality medical care.",
     "ctaTitle": "Take care of your health today",
     "ctaDesc": "Book a doctor appointment now and benefit from our professional team.",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "content": {
+      "hero": {
+        "badge": "Ultramed Clinic",
+        "title": "Modern medicine with human care",
+        "description": "A trusted medical centre for your health, with modern diagnostics, a professional medical team and patient-centred care.",
+        "ctaLabel": "Book appointment"
+      },
+      "stats": [
+        {
+          "value": "15,000+",
+          "label": "Patients"
+        },
+        {
+          "value": "50+",
+          "label": "Doctors"
+        },
+        {
+          "value": "24/7",
+          "label": "Service"
+        }
+      ],
+      "checkupCard": {
+        "title": "Check-up Packages",
+        "description": "Health check-ups at affordable prices"
+      },
+      "services": {
+        "title": "Modern technology and professional services"
+      },
+      "doctors": {
+        "title": "Our medical team",
+        "description": "Our professional and experienced doctors provide high-quality medical care for your health."
+      },
+      "checkups": {
+        "title": "Check-up services",
+        "description": "Complete and preventive health check-ups at affordable prices."
+      },
+      "appointment": {
+        "title": "Get professional advice",
+        "description": "Complete your registration in a minute and get professional medical advice."
+      }
+    },
+    "ui": {
+      "heroImageAlt": "Ultramed Clinic",
+      "moreServices": "View more",
+      "details": "Details",
+      "viewAll": "View all",
+      "allCheckups": "All check-up packages",
+      "limitedOffer": "Limited-time offer",
+      "previousDoctors": "Show previous doctors",
+      "nextDoctors": "Show next doctors",
+      "form": {
+        "fullName": "Full name",
+        "email": "E-mail",
+        "phone": "Phone number",
+        "service": "Select a service",
+        "date": "Select a date",
+        "time": "Select a time",
+        "message": "Your message",
+        "messagePlaceholder": "Your message (optional)",
+        "submit": "Book appointment",
+        "submitting": "Sending...",
+        "invalid": "Please fill in all required fields correctly.",
+        "success": "Your request has been received.",
+        "error": "Your request could not be sent. Please try again a little later."
+      },
+      "contact": {
+        "badge": "ULTRAMED CLINIC",
+        "hours": "Working hours",
+        "phone": "Phone",
+        "address": "Address",
+        "map": "View on Google Maps"
+      }
+    }
   },
   "Navigation": {
     "home": "Home",
@@ -36,7 +109,6 @@
     "gallery": "Gallery",
     "testimonials": "Testimonials",
     "faq": "FAQ",
-    "contact": "Contact",
     "callUs": "Call us:",
     "addressLine": "Baku city, Heydar Aliyev ave. 125",
     "emergency": "Emergency: 103",
@@ -75,6 +147,7 @@
   "Admin": {
     "menu": "Menu",
     "dashboard": "Dashboard",
+    "home": "Home page",
     "announcements": "Announcements",
     "checkupPackages": "Check-up Packages",
     "appointments": "Appointments",
@@ -83,9 +156,11 @@
     "doctors": "Doctors",
     "contact": "Contact",
     "blog": "Blog",
+    "seo": "SEO",
     "media": "Media",
     "testimonials": "Testimonials",
     "faq": "FAQ",
+    "about": "About Us",
     "privacyPolicy": "Privacy Policy",
     "terms": "Terms of Service",
     "logout": "Logout",
@@ -148,6 +223,18 @@
         }
       ]
     },
+    "certificates": {
+      "title": "Our Certificates",
+      "description": "Licences and certificates that confirm the quality of our clinic's work."
+    },
+    "certificateViewer": {
+      "view": "View",
+      "openPdf": "Open PDF",
+      "close": "Close",
+      "previous": "Previous",
+      "next": "Next",
+      "counter": "{current} / {total}"
+    },
     "stats": {
       "experience": "Years of Experience",
       "patients": "Recovered Patients",
@@ -171,7 +258,13 @@
     "modalDescriptionFallback": "Detailed information for the selected service.",
     "highlightsTitle": "Key focus areas",
     "detailNotFound": "No details found for this service.",
-    "detailLoadFailed": "Failed to load service details."
+    "detailLoadFailed": "Failed to load service details.",
+    "backToServices": "All services",
+    "detailCtaTitle": "Would you like to book an appointment?",
+    "detailCtaDescription": "Our doctors will suggest the right examination and treatment plan for you.",
+    "otherServices": "Other services",
+    "aboutService": "About this service",
+    "detailCtaButton": "Book an appointment"
   },
   "DoctorsPage": {
     "badge": "Ultramed Team",
@@ -357,5 +450,62 @@
     "statusLabel": "status",
     "componentLabel": "component",
     "checkedAtLabel": "checkedAt"
+  },
+  "Seo": {
+    "siteName": "Ultramed Clinic",
+    "defaultDescription": "Ultramed Clinic — modern diagnostics, experienced doctors and patient-centred medical care in Baku. Book an appointment online.",
+    "pages": {
+      "home": {
+        "title": "Ultramed Clinic | Modern medical centre in Baku",
+        "description": "Modern diagnostics, a professional medical team and check-up packages. Ultramed Clinic in Khatai, Baku — book your appointment online."
+      },
+      "about": {
+        "title": "About us",
+        "description": "The history, mission and values of Ultramed Clinic. Providing modern and reliable medical care in Baku since 2008."
+      },
+      "services": {
+        "title": "Medical services and departments",
+        "description": "Cardiology, neurology, paediatrics, dentistry and other specialised departments. All medical services of Ultramed Clinic."
+      },
+      "doctors": {
+        "title": "Our doctors",
+        "description": "Meet the experienced doctors of Ultramed Clinic: specialties, education and schedules. Book an appointment with your doctor online."
+      },
+      "blog": {
+        "title": "Check-up and health articles",
+        "description": "Check-up packages, preventive examinations and useful health articles from the doctors of Ultramed Clinic."
+      },
+      "testimonials": {
+        "title": "Patient reviews",
+        "description": "Reviews and experiences of patients treated at Ultramed Clinic."
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "description": "Answers to the most common questions about appointments, examinations, working hours and payment."
+      },
+      "contact": {
+        "title": "Contact and location",
+        "description": "Ultramed Clinic address, phone numbers, working hours and map location. Write to us or call us."
+      },
+      "privacy-policy": {
+        "title": "Privacy policy",
+        "description": "How Ultramed Clinic collects, uses and protects personal data."
+      },
+      "terms-of-service": {
+        "title": "Terms of service",
+        "description": "Terms and conditions for using the Ultramed Clinic website."
+      }
+    },
+    "templates": {
+      "doctorTitle": "{name} — {specialty}",
+      "doctorDescription": "{name}, {specialty}. Book an appointment online at Ultramed Clinic.",
+      "serviceDescription": "{title} department — diagnosis and treatment at Ultramed Clinic. Book an appointment online."
+    },
+    "breadcrumbs": {
+      "home": "Home",
+      "doctors": "Doctors",
+      "services": "Services",
+      "blog": "Check-up"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Prisma } from '@ultramed/database';
 import { PrismaService } from '../../prisma/prisma.service';
+import { assignSlug, resolveEntityRef, slugSource } from '../../common/seo/slug.util';
 import { CreateBlogPostDto, UpdateBlogPostDto } from './dto/blog.dto';
 
 type MediaSummary = {
@@ -60,6 +61,7 @@ export class BlogService {
 
     return posts.map((post) => ({
       id: post.id,
+      slug: post.slug ?? post.id,
       title: this.pickLocalizedField(post, 'title', locale),
       excerpt: this.pickLocalizedField(post, 'excerpt', locale),
       content: this.pickLocalizedField(post, 'content', locale),
@@ -75,8 +77,13 @@ export class BlogService {
 
   async findOne(id: string, localeRaw: string) {
     const locale = this.normalizeLocale(localeRaw);
+    // Accepts the current slug, a previous slug or the raw id.
+    const ref = await resolveEntityRef(this.prisma, 'blog', id);
+    if (!ref) {
+      return null;
+    }
     const post = await this.prisma.blogPost.findUnique({
-      where: { id },
+      where: { id: ref.id },
       include: { media: true },
     });
 
@@ -86,6 +93,7 @@ export class BlogService {
 
     return {
       id: post.id,
+      slug: post.slug ?? post.id,
       title: this.pickLocalizedField(post, 'title', locale),
       excerpt: this.pickLocalizedField(post, 'excerpt', locale),
       content: this.pickLocalizedField(post, 'content', locale),
@@ -114,7 +122,10 @@ export class BlogService {
       include: { media: true },
     });
 
-    return this.toAdminResponse(post);
+    await assignSlug(this.prisma, 'blog', post.id, slugSource('blog', post));
+    return this.toAdminResponse(
+      await this.prisma.blogPost.findUniqueOrThrow({ where: { id: post.id }, include: { media: true } }),
+    );
   }
 
   async update(id: string, data: UpdateBlogPostDto) {
@@ -148,10 +159,13 @@ export class BlogService {
   }
 
   async remove(id: string) {
-    return this.prisma.blogPost.delete({
-      where: { id },
-    });
+    const deleted = await this.prisma.blogPost.delete({ where: { id } });
+    // SEO overrides and old-URL redirects belong to the deleted record.
+    await this.prisma.seoEntry.deleteMany({ where: { key: `blog:${id}` } });
+    await this.prisma.slugRedirect.deleteMany({ where: { entityType: 'blog', entityId: id } });
+    return deleted;
   }
+
 
   private normalizeLocale(locale: string): 'az' | 'en' | 'ru' {
     if (locale === 'en' || locale === 'ru') {

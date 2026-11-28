@@ -23,7 +23,7 @@ import {
   getAdminMedia,
 } from '@/lib/admin-api';
 import { shouldBypassImageOptimization } from '@/lib/image';
-import { Loader2, RefreshCcw, Search, ShieldAlert, Trash2, WandSparkles } from 'lucide-react';
+import { FileText, Loader2, RefreshCcw, Search, ShieldAlert, Trash2, WandSparkles } from 'lucide-react';
 
 type CleanupStatus = AdminMediaCleanupResult['items'][number]['status'];
 
@@ -447,13 +447,25 @@ export default function AdminMediaPage() {
                       <TableRow key={item.id}>
                         <TableCell>
                           <div className="h-12 w-16 relative rounded-md overflow-hidden border border-slate-200 bg-slate-100">
-                            <Image
-                              src={item.cdnUrl}
-                              alt={item.originalName}
-                              fill
-                              className="object-cover"
-                              unoptimized={shouldBypassImageOptimization(item.cdnUrl)}
-                            />
+                            {item.mimeType.startsWith('image/') ? (
+                              <Image
+                                src={item.cdnUrl}
+                                alt={item.originalName}
+                                fill
+                                className="object-cover"
+                                unoptimized={shouldBypassImageOptimization(item.cdnUrl)}
+                              />
+                            ) : (
+                              <a
+                                href={item.cdnUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex h-full w-full items-center justify-center text-slate-500 hover:text-brand-blue"
+                                aria-label={`${item.originalName} aç`}
+                              >
+                                <FileText className="h-6 w-6" />
+                              </a>
+                            )}
                           </div>
                         </TableCell>
                         <TableCell>
@@ -467,7 +479,7 @@ export default function AdminMediaPage() {
                         <TableCell>
                           <p className="text-sm text-slate-700">Toplam: {usageTotal}</p>
                           <p className="text-xs text-slate-500">
-                            S:{item.usage?.services ?? 0} D:{item.usage?.doctors ?? 0} B:{item.usage?.blogPosts ?? 0} G:{item.usage?.galleryItems ?? 0}
+                            S:{item.usage?.services ?? 0} D:{item.usage?.doctors ?? 0} B:{item.usage?.blogPosts ?? 0} G:{item.usage?.galleryItems ?? 0} C:{item.usage?.certificates ?? 0} P:{item.usage?.pages ?? 0}
                           </p>
                         </TableCell>
                         <TableCell>

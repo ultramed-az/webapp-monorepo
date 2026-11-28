@@ -17,6 +17,8 @@ import {
   parseUpdateContentPageDto,
   parseUpdateTestimonialDto,
 } from './dto/content.dto';
+import { parseUpdateAboutPageDto } from './dto/about.dto';
+import { parseUpdateHomePageDto } from './dto/home.dto';
 
 @Controller('content')
 export class ContentController {
@@ -38,6 +40,41 @@ export class ContentController {
   @Get('admin/pages/:slug')
   getPageBySlugAdmin(@Param('slug') slug: string) {
     return this.contentService.getPageBySlugAdmin(slug);
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/home')
+  getHomePageAdmin() {
+    return this.contentService.getHomePageAdmin();
+  }
+
+  @Get('home')
+  getHomePage(@Query('locale') locale = 'az') {
+    return this.contentService.getHomePage(locale);
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Put('home')
+  updateHomePage(@Body() body: unknown) {
+    return this.contentService.updateHomePage(parseUpdateHomePageDto(body));
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Get('admin/about')
+  getAboutPageAdmin() {
+    return this.contentService.getAboutPageAdmin();
+  }
+
+  @Get('about')
+  getAboutPage(@Query('locale') locale = 'az') {
+    return this.contentService.getAboutPage(locale);
+  }
+
+  @UseGuards(AdminAuthGuard)
+  @Put('about')
+  updateAboutPage(@Body() body: unknown) {
+    const data = parseUpdateAboutPageDto(body);
+    return this.contentService.updateAboutPage(data);
   }
 
   @Get('testimonials')

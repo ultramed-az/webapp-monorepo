@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Prisma } from '@ultramed/database';
 import { PrismaService } from '../../prisma/prisma.service';
+import { assignSlug, resolveEntityRef, slugSource } from '../../common/seo/slug.util';
 import { CreateDoctorDto, UpdateDoctorDto } from './dto/doctor.dto';
 
 type MediaSummary = {
@@ -50,6 +51,7 @@ export class DoctorsService {
 
     return doctors.map((doctor) => ({
       id: doctor.id,
+      slug: doctor.slug ?? doctor.id,
       name: doctor.name,
       specialty:
         this.pickLocalizedField(doctor, 'title', locale) ?? doctor.specialty,
@@ -65,8 +67,13 @@ export class DoctorsService {
   async findOne(id: string, localeRaw: string) {
     const locale = this.normalizeLocale(localeRaw);
 
+    // Accepts the current slug, a previous slug or the raw id.
+    const ref = await resolveEntityRef(this.prisma, 'doctor', id);
+    if (!ref) {
+      return null;
+    }
     const doctor = await this.prisma.doctor.findUnique({
-      where: { id },
+      where: { id: ref.id },
       include: { media: true },
     });
 
@@ -76,6 +83,7 @@ export class DoctorsService {
 
     return {
       id: doctor.id,
+      slug: doctor.slug ?? doctor.id,
       name: doctor.name,
       specialty:
         this.pickLocalizedField(doctor, 'title', locale) ?? doctor.specialty,
@@ -140,7 +148,10 @@ export class DoctorsService {
       include: { media: true },
     });
 
-    return this.toAdminResponse(doctor);
+    await assignSlug(this.prisma, 'doctor', doctor.id, slugSource('doctor', doctor));
+    return this.toAdminResponse(
+      await this.prisma.doctor.findUniqueOrThrow({ where: { id: doctor.id }, include: { media: true } }),
+    );
   }
 
   async update(id: string, data: UpdateDoctorDto) {
@@ -202,10 +213,13 @@ export class DoctorsService {
   }
 
   async remove(id: string) {
-    return this.prisma.doctor.delete({
-      where: { id },
-    });
+    const deleted = await this.prisma.doctor.delete({ where: { id } });
+    // SEO overrides and old-URL redirects belong to the deleted record.
+    await this.prisma.seoEntry.deleteMany({ where: { key: `doctor:${id}` } });
+    await this.prisma.slugRedirect.deleteMany({ where: { entityType: 'doctor', entityId: id } });
+    return deleted;
   }
+
 
   private normalizeLocale(locale: string): 'az' | 'en' | 'ru' {
     if (locale === 'en' || locale === 'ru') {

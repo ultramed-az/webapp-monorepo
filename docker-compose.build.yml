@@ -56,6 +56,8 @@ services:
       NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL}"
       API_INTERNAL_URL: "${API_INTERNAL_URL}"
       FRONTEND_PORT: "${FRONTEND_PORT}"
+      # Public site origin for canonical URLs, hreflang, sitemap and robots (SEO).
+      SITE_URL: "${FRONTEND_ORIGIN}"
     depends_on:
       - api
     restart: always

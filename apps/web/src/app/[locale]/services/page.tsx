@@ -1,90 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/routing';
-import {
-    Activity,
-    ArrowRight,
-    Baby,
-    Bone,
-    Brain,
-    Eye,
-    HeartPulse,
-    ShieldCheck,
-    Syringe,
-    type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import TemporaryUnavailable from '@/components/feedback/TemporaryUnavailable';
 import {
-    getServiceById,
     getServices,
     isBackendUnavailableError,
-    type ServiceDetailItem,
     type ServiceListItem,
 } from '@/lib/api';
 import { shouldBypassImageOptimization } from '@/lib/image';
+import { getServiceIcon } from '@/components/services/service-icons';
 
-type IconConfig = {
-    Icon: LucideIcon;
-    iconClassName: string;
-    backgroundClassName: string;
-};
-
-const ICON_MAP: Record<string, IconConfig> = {
-    heartPulse: {
-        Icon: HeartPulse,
-        iconClassName: 'text-brand-orange',
-        backgroundClassName: 'bg-brand-orange/10',
-    },
-    brain: {
-        Icon: Brain,
-        iconClassName: 'text-brand-blue',
-        backgroundClassName: 'bg-brand-blue-soft',
-    },
-    shieldCheck: {
-        Icon: ShieldCheck,
-        iconClassName: 'text-brand-orange',
-        backgroundClassName: 'bg-brand-orange/10',
-    },
-    activity: {
-        Icon: Activity,
-        iconClassName: 'text-brand-blue',
-        backgroundClassName: 'bg-brand-blue-soft',
-    },
-    baby: {
-        Icon: Baby,
-        iconClassName: 'text-brand-orange',
-        backgroundClassName: 'bg-brand-orange/10',
-    },
-    eye: {
-        Icon: Eye,
-        iconClassName: 'text-brand-blue',
-        backgroundClassName: 'bg-brand-blue-soft',
-    },
-    syringe: {
-        Icon: Syringe,
-        iconClassName: 'text-brand-orange',
-        backgroundClassName: 'bg-brand-orange/10',
-    },
-    bone: {
-        Icon: Bone,
-        iconClassName: 'text-brand-blue',
-        backgroundClassName: 'bg-brand-blue-soft',
-    },
-};
-
-const FALLBACK_ICON: IconConfig = {
-    Icon: Activity,
-    iconClassName: 'text-brand-blue',
-    backgroundClassName: 'bg-brand-blue-soft',
-};
 
 export default function ServicesPage() {
     const params = useParams<{ locale: string }>();
@@ -97,11 +30,6 @@ export default function ServicesPage() {
     const [isUnavailable, setIsUnavailable] = useState(false);
     const [services, setServices] = useState<ServiceListItem[]>([]);
 
-    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-    const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
-    const [serviceDetailsById, setServiceDetailsById] = useState<Record<string, ServiceDetailItem>>({});
-    const [isDetailLoading, setIsDetailLoading] = useState(false);
-    const [detailError, setDetailError] = useState<string | null>(null);
 
     useEffect(() => {
         let isCancelled = false;
@@ -132,62 +60,12 @@ export default function ServicesPage() {
             }
         }
 
-        setServiceDetailsById({});
-        setSelectedServiceId(null);
-        setIsDetailModalOpen(false);
         void loadServices();
 
         return () => {
             isCancelled = true;
         };
     }, [locale, refreshKey, t]);
-
-    const selectedService = useMemo(
-        () => services.find((service) => service.id === selectedServiceId) ?? null,
-        [services, selectedServiceId],
-    );
-
-    const selectedServiceDetail = useMemo(
-        () => (selectedServiceId ? serviceDetailsById[selectedServiceId] : null),
-        [serviceDetailsById, selectedServiceId],
-    );
-    const selectedServiceImageSrc = selectedServiceDetail?.image ?? selectedService?.image ?? null;
-
-    const openDetailModal = async (serviceId: string) => {
-        setSelectedServiceId(serviceId);
-        setIsDetailModalOpen(true);
-        setDetailError(null);
-
-        if (serviceDetailsById[serviceId]) {
-            return;
-        }
-
-        setIsDetailLoading(true);
-        try {
-            const detail = await getServiceById(serviceId, locale);
-            if (!detail) {
-                setDetailError(t('detailNotFound'));
-                return;
-            }
-
-            setServiceDetailsById((current) => ({
-                ...current,
-                [serviceId]: detail,
-            }));
-        } catch (fetchError) {
-            const message = fetchError instanceof Error ? fetchError.message : t('detailLoadFailed');
-            setDetailError(message);
-        } finally {
-            setIsDetailLoading(false);
-        }
-    };
-
-    const retrySelectedServiceDetail = async () => {
-        if (!selectedServiceId) {
-            return;
-        }
-        await openDetailModal(selectedServiceId);
-    };
 
     if (isUnavailable && services.length === 0) {
         return (
@@ -249,7 +127,7 @@ export default function ServicesPage() {
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                             {services.map((service) => {
-                                const iconConfig = service.iconKey ? ICON_MAP[service.iconKey] ?? FALLBACK_ICON : FALLBACK_ICON;
+                                const iconConfig = getServiceIcon(service.iconKey);
                                 const ServiceIcon = iconConfig.Icon;
                                 const hasImage = Boolean(service.image);
                                 const imageSrc = service.image ?? '/logo.png';
@@ -257,7 +135,7 @@ export default function ServicesPage() {
                                 return (
                                     <Card
                                         key={service.id}
-                                        className="border-slate-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full bg-white group"
+                                        className="relative border-slate-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full bg-white group"
                                     >
                                         <CardHeader>
                                             {hasImage ? (
@@ -287,13 +165,12 @@ export default function ServicesPage() {
                                             </CardDescription>
                                         </CardContent>
                                         <CardFooter className="pt-4 border-t border-slate-50 mt-auto">
-                                            <button
-                                                type="button"
-                                                onClick={() => void openDetailModal(service.id)}
-                                                className="inline-flex items-center text-sm font-semibold text-brand-orange hover:text-brand-orange-dark transition-colors"
+                                            <Link
+                                                href={`/services/${service.slug}`}
+                                                className="inline-flex items-center text-sm font-semibold text-brand-orange hover:text-brand-orange-dark transition-colors after:absolute after:inset-0"
                                             >
                                                 {t('readMore')} <ArrowRight className="ml-1 w-4 h-4" />
-                                            </button>
+                                            </Link>
                                         </CardFooter>
                                     </Card>
                                 );
@@ -329,81 +206,6 @@ export default function ServicesPage() {
                 </div>
             </section>
 
-            <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-                <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
-                    {selectedServiceImageSrc ? (
-                        <div className="-mx-6 -mt-6 mb-5 relative h-56 overflow-hidden rounded-t-lg bg-slate-100">
-                            <Image
-                                src={selectedServiceImageSrc}
-                                alt={selectedServiceDetail?.title ?? selectedService?.title ?? t('modalTitleFallback')}
-                                fill
-                                unoptimized={shouldBypassImageOptimization(selectedServiceImageSrc)}
-                                className="object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent" />
-                        </div>
-                    ) : null}
-                    <DialogHeader>
-                        <DialogTitle className="text-2xl text-slate-900">
-                            {selectedServiceDetail?.title ?? selectedService?.title ?? t('modalTitleFallback')}
-                        </DialogTitle>
-                        <DialogDescription className="text-base text-slate-600">
-                            {selectedServiceDetail?.summary ?? selectedService?.summary ?? t('modalDescriptionFallback')}
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    {isDetailLoading ? (
-                        <div className="space-y-3 py-4">
-                            <div className="h-4 w-full rounded bg-slate-100"></div>
-                            <div className="h-4 w-[92%] rounded bg-slate-100"></div>
-                            <div className="h-4 w-[80%] rounded bg-slate-100"></div>
-                        </div>
-                    ) : detailError ? (
-                        <div className="rounded-lg border border-brand-orange/20 bg-brand-orange/10 p-4">
-                            <p className="text-brand-orange-dark mb-4">{detailError}</p>
-                            <Button
-                                variant="outline"
-                                className="border-brand-blue text-brand-blue hover:bg-brand-blue-soft"
-                                onClick={() => void retrySelectedServiceDetail()}
-                            >
-                                {t('retry')}
-                            </Button>
-                        </div>
-                    ) : selectedServiceDetail ? (
-                        <div className="space-y-5">
-                            <div className="space-y-3 text-slate-700 leading-relaxed">
-                                {selectedServiceDetail.content
-                                    .split('\n\n')
-                                    .map((paragraph) => paragraph.trim())
-                                    .filter(Boolean)
-                                    .map((paragraph) => (
-                                        <p key={paragraph}>{paragraph}</p>
-                                    ))}
-                            </div>
-
-                            {selectedServiceDetail.highlights.length > 0 && (
-                                <div>
-                                    <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-900 mb-3">
-                                        {t('highlightsTitle')}
-                                    </h4>
-                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                        {selectedServiceDetail.highlights.map((item) => (
-                                            <li
-                                                key={item}
-                                                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
-                                            >
-                                                {item}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                        </div>
-                    ) : (
-                        <p className="text-slate-600">{t('detailNotFound')}</p>
-                    )}
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }
