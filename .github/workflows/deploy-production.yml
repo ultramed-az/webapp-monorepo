@@ -66,8 +66,10 @@ jobs:
           # The old containers keep serving during the migration; schema changes are additive.
           docker compose --env-file .env.production -f docker-compose.build.yml build api web
 
-          docker compose --env-file .env.production -f docker-compose.build.yml run --rm api \
-            sh -lc 'packages/database/node_modules/.bin/prisma db push --schema=packages/database/prisma/schema.prisma'
+          # -T and </dev/null: this script is fed to `bash -s` over stdin, and an attached `run`
+          # would swallow the rest of it (the `up` and health checks below would silently never run).
+          docker compose --env-file .env.production -f docker-compose.build.yml run --rm -T api \
+            sh -lc 'packages/database/node_modules/.bin/prisma db push --schema=packages/database/prisma/schema.prisma' < /dev/null
 
           docker compose --env-file .env.production -f docker-compose.build.yml up -d api web
 
@@ -80,4 +82,6 @@ jobs:
           done
           curl -fsS http://127.0.0.1:5555/health > /dev/null
           curl -fsS http://127.0.0.1:3333/health > /dev/null
+          # Proves the whole script ran (a command reading stdin would otherwise end it silently).
+          echo "DEPLOY_SCRIPT_COMPLETED"
           EOF
